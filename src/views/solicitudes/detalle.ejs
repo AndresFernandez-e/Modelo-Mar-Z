@@ -1,0 +1,412 @@
+<!-- Page Header -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">
+            <i class="bi bi-ticket-detailed me-2 text-primary"></i><%= solicitud.codigo %>
+        </h1>
+        <p class="text-muted mb-0"><%= solicitud.titulo %></p>
+    </div>
+    <a href="/dashboard" class="btn btn-outline-secondary mt-2 mt-md-0">
+        <i class="bi bi-arrow-left me-1"></i>Volver
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Columna principal -->
+    <div class="col-lg-8">
+
+        <!-- Información de la solicitud -->
+        <div class="card card-custom mb-4">
+            <div class="card-header bg-transparent">
+                <h5 class="card-title mb-0 fw-semibold">
+                    <i class="bi bi-info-circle me-2"></i>Información de la Solicitud
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <div class="detail-item">
+                            <span class="detail-label">Estado</span>
+                            <span class="badge bg-status-<%= solicitud.estado.toLowerCase().replace(/ /g, '-') %> fs-6">
+                                <%= solicitud.estado %>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-item">
+                            <span class="detail-label">Prioridad</span>
+                            <span class="badge bg-priority-<%= solicitud.prioridad.toLowerCase() %> fs-6">
+                                <%= solicitud.prioridad %>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-item">
+                            <span class="detail-label">Categoría</span>
+                            <span><i class="bi bi-tag me-1"></i><%= solicitud.categoria_nombre %></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-item">
+                            <span class="detail-label">Propietario</span>
+                            <span><i class="bi bi-person me-1"></i><%= solicitud.propietario_nombre %> <%= solicitud.propietario_apellido %></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-item">
+                            <span class="detail-label">Agente Asignado</span>
+                            <span>
+                                <% if (solicitud.agente_nombre) { %>
+                                <i class="bi bi-person-gear me-1"></i><%= solicitud.agente_nombre %> <%= solicitud.agente_apellido %>
+                                <% } else { %>
+                                <span class="text-muted">Sin asignar</span>
+                                <% } %>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-item">
+                            <span class="detail-label">Fecha Creación</span>
+                            <span><i class="bi bi-calendar me-1"></i><%= new Date(solicitud.created_at).toLocaleDateString('es-CO', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %></span>
+                        </div>
+                    </div>
+                </div>
+
+                <% if (solicitud.prioridad === 'Alta' && solicitud.justificacion_alta) { %>
+                <div class="alert alert-warning mt-3 mb-0">
+                    <h6 class="fw-bold"><i class="bi bi-exclamation-triangle me-1"></i>Justificación Prioridad Alta</h6>
+                    <p class="mb-1"><%= solicitud.justificacion_alta %></p>
+                    <% if (solicitud.fecha_objetivo) { %>
+                    <small class="text-muted">
+                        <i class="bi bi-calendar-check me-1"></i>Fecha objetivo: 
+                        <%= new Date(solicitud.fecha_objetivo).toLocaleDateString('es-CO', { day: '2-digit', month: 'long', year: 'numeric' }) %>
+                    </small>
+                    <% } %>
+                </div>
+                <% } %>
+
+                <hr>
+                <h6 class="fw-semibold mb-2">Descripción</h6>
+                <p class="text-secondary mb-0" style="white-space: pre-wrap;"><%= solicitud.descripcion %></p>
+            </div>
+        </div>
+
+        <!-- HU06: Comentarios -->
+        <div class="card card-custom mb-4">
+            <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0 fw-semibold">
+                    <i class="bi bi-chat-dots me-2"></i>Comentarios de Trabajo
+                </h5>
+                <span class="badge bg-secondary"><%= comentarios.length %></span>
+            </div>
+            <div class="card-body">
+                <% if (comentarios.length === 0) { %>
+                <div class="text-center py-4">
+                    <i class="bi bi-chat-square-text fs-1 text-muted"></i>
+                    <p class="text-muted mt-2">No hay comentarios aún.</p>
+                </div>
+                <% } else { %>
+                <div class="comments-list">
+                    <% comentarios.forEach(function(com) { %>
+                    <div class="comment-item">
+                        <div class="comment-header">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="avatar-sm avatar-comment">
+                                    <span><%= com.autor_nombre.charAt(0) %><%= com.autor_apellido.charAt(0) %></span>
+                                </div>
+                                <div>
+                                    <span class="fw-semibold"><%= com.autor_nombre %> <%= com.autor_apellido %></span>
+                                    <span class="badge bg-role-<%= com.autor_rol %> ms-1 small"><%= com.autor_rol %></span>
+                                </div>
+                            </div>
+                            <small class="text-muted">
+                                <i class="bi bi-clock me-1"></i>
+                                <%= new Date(com.created_at).toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %>
+                                <i class="bi bi-lock-fill ms-1" title="Inmutable"></i>
+                            </small>
+                        </div>
+                        <div class="comment-body">
+                            <p class="mb-0" style="white-space: pre-wrap;"><%= com.contenido %></p>
+                        </div>
+                    </div>
+                    <% }) %>
+                </div>
+                <% } %>
+
+                <!-- Formulario de nuevo comentario (HU06) -->
+                <% if (usuario.rol_nombre === 'agente' || usuario.rol_nombre === 'solicitante' || usuario.rol_nombre === 'coordinador') { %>
+                <% if (solicitud.estado !== 'Cerrado') { %>
+                <hr>
+                <form method="POST" action="/solicitudes/<%= solicitud.id %>/comentarios">
+                    <div class="mb-3">
+                        <label for="contenido" class="form-label fw-semibold small">
+                            <i class="bi bi-pencil me-1"></i>Nuevo Comentario
+                        </label>
+                        <textarea class="form-control" id="contenido" name="contenido" rows="3"
+                                  placeholder="Escriba su comentario..." required minlength="1" maxlength="2000"></textarea>
+                        <div class="form-text">
+                            <i class="bi bi-info-circle me-1"></i>Los comentarios no pueden editarse una vez creados.
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-send me-1"></i>Enviar Comentario
+                    </button>
+                </form>
+                <% } %>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- Historial de Estados (HU07) -->
+        <div class="card card-custom">
+            <div class="card-header bg-transparent">
+                <h5 class="card-title mb-0 fw-semibold">
+                    <i class="bi bi-clock-history me-2"></i>Historial de Cambios
+                </h5>
+            </div>
+            <div class="card-body">
+                <% if (historialEstados.length === 0 && historialPrioridad.length === 0) { %>
+                <p class="text-muted text-center py-3">No hay cambios registrados.</p>
+                <% } else { %>
+                <div class="timeline">
+                    <% historialEstados.forEach(function(h) { %>
+                    <div class="timeline-item">
+                        <div class="timeline-dot bg-primary"></div>
+                        <div class="timeline-content">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <span class="fw-semibold"><%= h.usuario_nombre %> <%= h.usuario_apellido %></span>
+                                    cambió el estado de
+                                    <span class="badge bg-status-<%= h.estado_anterior.toLowerCase().replace(/ /g, '-') %>"><%= h.estado_anterior %></span>
+                                    a
+                                    <span class="badge bg-status-<%= h.estado_nuevo.toLowerCase().replace(/ /g, '-') %>"><%= h.estado_nuevo %></span>
+                                </div>
+                                <small class="text-muted text-nowrap ms-2">
+                                    <%= new Date(h.created_at).toLocaleDateString('es-CO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) %>
+                                </small>
+                            </div>
+                            <% if (h.motivo) { %>
+                            <p class="text-muted small mt-1 mb-0"><i class="bi bi-quote me-1"></i><%= h.motivo %></p>
+                            <% } %>
+                        </div>
+                    </div>
+                    <% }) %>
+
+                    <% historialPrioridad.forEach(function(hp) { %>
+                    <div class="timeline-item">
+                        <div class="timeline-dot bg-warning"></div>
+                        <div class="timeline-content">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <span class="fw-semibold"><%= hp.usuario_nombre %> <%= hp.usuario_apellido %></span>
+                                    cambió la prioridad de
+                                    <span class="badge bg-priority-<%= hp.prioridad_anterior.toLowerCase() %>"><%= hp.prioridad_anterior %></span>
+                                    a
+                                    <span class="badge bg-priority-<%= hp.prioridad_nueva.toLowerCase() %>"><%= hp.prioridad_nueva %></span>
+                                </div>
+                                <small class="text-muted text-nowrap ms-2">
+                                    <%= new Date(hp.created_at).toLocaleDateString('es-CO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) %>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <% }) %>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- Columna lateral: Acciones -->
+    <div class="col-lg-4">
+
+        <!-- HU04: Priorizar (solo coordinador) -->
+        <% if (usuario.rol_nombre === 'coordinador' && solicitud.estado !== 'Cerrado') { %>
+        <div class="card card-custom mb-4">
+            <div class="card-header bg-transparent">
+                <h6 class="card-title mb-0 fw-semibold">
+                    <i class="bi bi-arrow-up-circle me-2"></i>Cambiar Prioridad
+                </h6>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="/solicitudes/<%= solicitud.id %>/prioridad" id="formPrioridad">
+                    <div class="mb-3">
+                        <select class="form-select" name="prioridad" id="selectPrioridad" required>
+                            <option value="Baja" <%= solicitud.prioridad === 'Baja' ? 'selected' : '' %>>🟢 Baja</option>
+                            <option value="Media" <%= solicitud.prioridad === 'Media' ? 'selected' : '' %>>🟡 Media</option>
+                            <option value="Alta" <%= solicitud.prioridad === 'Alta' ? 'selected' : '' %>>🟠 Alta</option>
+                            <option value="Urgente" <%= solicitud.prioridad === 'Urgente' ? 'selected' : '' %>>🔴 Urgente</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Campos condicionales para prioridad Alta (Sprint 2 - Cambio de alcance) -->
+                    <div id="camposAlta" style="display: none;">
+                        <div class="mb-3">
+                            <label for="justificacion_alta" class="form-label small fw-semibold">
+                                Justificación <span class="text-danger">*</span>
+                            </label>
+                            <textarea class="form-control" id="justificacion_alta" name="justificacion_alta" 
+                                      rows="3" placeholder="Justifique la prioridad Alta..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="fecha_objetivo" class="form-label small fw-semibold">
+                                Fecha Objetivo <span class="text-danger">*</span>
+                            </label>
+                            <input type="date" class="form-control" id="fecha_objetivo" name="fecha_objetivo">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="bi bi-check me-1"></i>Actualizar Prioridad
+                    </button>
+                </form>
+            </div>
+        </div>
+        <% } %>
+
+        <!-- HU05: Asignar agente (solo coordinador) -->
+        <% if (usuario.rol_nombre === 'coordinador' && solicitud.estado !== 'Cerrado') { %>
+        <div class="card card-custom mb-4">
+            <div class="card-header bg-transparent">
+                <h6 class="card-title mb-0 fw-semibold">
+                    <i class="bi bi-person-plus me-2"></i>Asignar Agente
+                </h6>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="/solicitudes/<%= solicitud.id %>/asignar">
+                    <div class="mb-3">
+                        <select class="form-select" name="agente_id" required>
+                            <option value="">Seleccione agente...</option>
+                            <% agentesActivos.forEach(function(ag) { %>
+                            <option value="<%= ag.id %>" <%= solicitud.agente_asignado_id === ag.id ? 'selected' : '' %>>
+                                <%= ag.nombre %> <%= ag.apellido %>
+                            </option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-info w-100 text-white">
+                        <i class="bi bi-person-check me-1"></i>Asignar
+                    </button>
+                </form>
+            </div>
+        </div>
+        <% } %>
+
+        <!-- HU07: Cambiar estado (agente y coordinador) -->
+        <% if ((usuario.rol_nombre === 'agente' || usuario.rol_nombre === 'coordinador') && transicionesPermitidas.length > 0) { %>
+        <div class="card card-custom mb-4">
+            <div class="card-header bg-transparent">
+                <h6 class="card-title mb-0 fw-semibold">
+                    <i class="bi bi-arrow-left-right me-2"></i>Cambiar Estado
+                </h6>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="/solicitudes/<%= solicitud.id %>/estado">
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">
+                            Estado actual: <span class="badge bg-status-<%= solicitud.estado.toLowerCase().replace(/ /g, '-') %>"><%= solicitud.estado %></span>
+                        </label>
+                        <select class="form-select" name="nuevo_estado" required>
+                            <option value="">Seleccione nuevo estado...</option>
+                            <% transicionesPermitidas.forEach(function(t) { %>
+                            <option value="<%= t %>"><%= t %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Motivo (opcional)</label>
+                        <textarea class="form-control" name="motivo" rows="2" placeholder="Motivo del cambio..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-check-circle me-1"></i>Cambiar Estado
+                    </button>
+                </form>
+            </div>
+        </div>
+        <% } %>
+
+        <!-- HU08: Confirmar / Reabrir (solo solicitante, estado Resuelto) -->
+        <% if (usuario.rol_nombre === 'solicitante' && solicitud.propietario_id === usuario.id && solicitud.estado === 'Resuelto') { %>
+        <div class="card card-custom mb-4 border-success">
+            <div class="card-header bg-success bg-opacity-10">
+                <h6 class="card-title mb-0 fw-semibold text-success">
+                    <i class="bi bi-patch-check me-2"></i>¿Solución satisfactoria?
+                </h6>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted mb-3">
+                    Esta solicitud ha sido marcada como resuelta. Puede confirmar la solución o reabrirla si no es satisfactoria.
+                </p>
+                
+                <!-- Confirmar -->
+                <form method="POST" action="/solicitudes/<%= solicitud.id %>/confirmar" class="mb-3">
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-check-lg me-1"></i>Confirmar Solución
+                    </button>
+                </form>
+
+                <!-- Reabrir -->
+                <form method="POST" action="/solicitudes/<%= solicitud.id %>/reabrir">
+                    <div class="mb-2">
+                        <textarea class="form-control" name="motivo" rows="2" 
+                                  placeholder="Motivo de la reapertura..." required minlength="5"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-outline-danger w-100">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Reabrir Solicitud
+                    </button>
+                </form>
+            </div>
+        </div>
+        <% } %>
+
+        <!-- Info card -->
+        <div class="card card-custom">
+            <div class="card-header bg-transparent">
+                <h6 class="card-title mb-0 fw-semibold">
+                    <i class="bi bi-diagram-3 me-2"></i>Flujo de Estados
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="flow-chart small">
+                    <div class="flow-step flow-active">Nuevo</div>
+                    <div class="flow-arrow"><i class="bi bi-arrow-down"></i></div>
+                    <div class="flow-step">Abierto</div>
+                    <div class="flow-arrow"><i class="bi bi-arrow-down"></i></div>
+                    <div class="flow-step">En Progreso</div>
+                    <div class="flow-arrow"><i class="bi bi-arrow-down"></i></div>
+                    <div class="flow-step">Resuelto</div>
+                    <div class="flow-arrow d-flex gap-2 justify-content-center">
+                        <span><i class="bi bi-arrow-down"></i> Confirmar</span>
+                        <span class="text-danger"><i class="bi bi-arrow-return-left"></i> Reabrir</span>
+                    </div>
+                    <div class="flow-step">Cerrado / Reabierto</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Mostrar/ocultar campos de prioridad Alta
+document.addEventListener('DOMContentLoaded', function() {
+    const selectPrioridad = document.getElementById('selectPrioridad');
+    const camposAlta = document.getElementById('camposAlta');
+    
+    if (selectPrioridad && camposAlta) {
+        function toggleCamposAlta() {
+            if (selectPrioridad.value === 'Alta') {
+                camposAlta.style.display = 'block';
+                document.getElementById('justificacion_alta').required = true;
+                document.getElementById('fecha_objetivo').required = true;
+            } else {
+                camposAlta.style.display = 'none';
+                document.getElementById('justificacion_alta').required = false;
+                document.getElementById('fecha_objetivo').required = false;
+            }
+        }
+        
+        selectPrioridad.addEventListener('change', toggleCamposAlta);
+        toggleCamposAlta(); // Check initial state
+    }
+});
+</script>

@@ -1,0 +1,27 @@
+﻿EXPERIMENTO DEL MODELO MAR-Z
+
+Grupo: GEX-CA-01-MAR-Z
+Región: Cauca
+Condición: MAR-Z
+Carpeta: Sprint 1
+
+PROPÓSITO
+Conservar los documentos, productos y registros correspondientes exclusivamente al Sprint 1 de este grupo.
+
+QUÉ DEBE QUEDAR CONSIGNADO
+1. Planificación: objetivo del sprint, trabajo seleccionado, tareas, responsables y criterios de aceptación, según las pautas del experimento.
+2. Desarrollo y seguimiento: avances, decisiones, dificultades, impedimentos y ajustes realizados durante el sprint.
+3. Entregables: archivos del producto desarrollado, documentación técnica y referencias a las versiones, commits o solicitudes de cambio del repositorio, cuando corresponda.
+4. Verificación: pruebas realizadas, resultados y evidencias de cumplimiento de los criterios de aceptación.
+5. Cierre: resultados de la revisión del sprint, observaciones del experto líder, retrospectiva y acciones de mejora acordadas.
+
+ORGANIZACIÓN DE LOS ARCHIVOS
+- Identificar cada archivo con el código del grupo, el sprint, una descripción breve, la fecha y la versión.
+- Ejemplo de nombre: GEX-CA-01-MAR-Z_S1_Revision_AAAA-MM-DD_v01.txt
+- Registrar fecha, responsable y contexto en cada documento o evidencia.
+- Conservar versiones identificables de los entregables y usar enlaces o referencias cuando el original ya esté en GitHub.
+- Guardar los instrumentos y sus respuestas en la carpeta Evidencias e Instrumentos, indicando a qué sprint corresponden; evitar duplicar los originales.
+- Aplicar únicamente los formatos y actividades previstos para la condición MAR-Z y las instrucciones vigentes de la coordinación.
+
+REVISIÓN DEL EXPERTO LÍDER
+Comprobar que los archivos pertenecen a este grupo y sprint, que se pueden abrir y que permiten identificar el trabajo realizado, sus resultados y las observaciones pendientes.

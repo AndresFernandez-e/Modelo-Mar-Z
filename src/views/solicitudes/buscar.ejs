@@ -1,0 +1,171 @@
+<!-- HU09: Buscar y Filtrar Solicitudes (Sprint 3) -->
+<!-- Page Header -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">
+            <i class="bi bi-search me-2 text-primary"></i>Buscar Solicitudes
+        </h1>
+        <p class="text-muted mb-0">Busque por texto o filtre por estado, prioridad y categoría.</p>
+    </div>
+    <a href="/dashboard" class="btn btn-outline-secondary mt-2 mt-md-0">
+        <i class="bi bi-arrow-left me-1"></i>Volver al Panel
+    </a>
+</div>
+
+<!-- Filtros (HU09) -->
+<div class="card card-custom mb-4">
+    <div class="card-header bg-transparent">
+        <h5 class="card-title mb-0 fw-semibold">
+            <i class="bi bi-funnel me-2"></i>Filtros de Búsqueda
+        </h5>
+    </div>
+    <div class="card-body">
+        <form method="GET" action="/solicitudes/buscar" id="formBusqueda">
+            <div class="row g-3">
+                <!-- Búsqueda por texto (título y descripción) -->
+                <div class="col-md-12">
+                    <label class="form-label small fw-semibold">
+                        <i class="bi bi-search me-1"></i>Buscar por texto (título y descripción)
+                    </label>
+                    <input type="text" class="form-control" name="texto" 
+                           value="<%= filtros.texto %>" 
+                           placeholder="Escriba palabras clave..." autocomplete="off">
+                </div>
+                <!-- Filtro por estado -->
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Estado</label>
+                    <select class="form-select" name="estado">
+                        <option value="">Todos los estados</option>
+                        <option value="Nuevo" <%= filtros.estado === 'Nuevo' ? 'selected' : '' %>>Nuevo</option>
+                        <option value="Abierto" <%= filtros.estado === 'Abierto' ? 'selected' : '' %>>Abierto</option>
+                        <option value="En Progreso" <%= filtros.estado === 'En Progreso' ? 'selected' : '' %>>En Progreso</option>
+                        <option value="Resuelto" <%= filtros.estado === 'Resuelto' ? 'selected' : '' %>>Resuelto</option>
+                        <option value="Cerrado" <%= filtros.estado === 'Cerrado' ? 'selected' : '' %>>Cerrado</option>
+                        <option value="Reabierto" <%= filtros.estado === 'Reabierto' ? 'selected' : '' %>>Reabierto</option>
+                    </select>
+                </div>
+                <!-- Filtro por prioridad -->
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Prioridad</label>
+                    <select class="form-select" name="prioridad">
+                        <option value="">Todas las prioridades</option>
+                        <option value="Baja" <%= filtros.prioridad === 'Baja' ? 'selected' : '' %>>🟢 Baja</option>
+                        <option value="Media" <%= filtros.prioridad === 'Media' ? 'selected' : '' %>>🟡 Media</option>
+                        <option value="Alta" <%= filtros.prioridad === 'Alta' ? 'selected' : '' %>>🟠 Alta</option>
+                        <option value="Urgente" <%= filtros.prioridad === 'Urgente' ? 'selected' : '' %>>🔴 Urgente</option>
+                    </select>
+                </div>
+                <!-- Filtro por categoría -->
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Categoría</label>
+                    <select class="form-select" name="categoria_id">
+                        <option value="">Todas las categorías</option>
+                        <% categorias.forEach(function(cat) { %>
+                        <option value="<%= cat.id %>" <%= filtros.categoria_id == cat.id ? 'selected' : '' %>>
+                            <%= cat.nombre %>
+                        </option>
+                        <% }) %>
+                    </select>
+                </div>
+                <!-- Botones -->
+                <div class="col-12 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i>Buscar
+                    </button>
+                    <a href="/solicitudes/buscar" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle me-1"></i>Limpiar Filtros
+                    </a>
+                    <% if (usuario.rol_nombre === 'coordinador') { %>
+                    <a href="/solicitudes/exportar-csv?texto=<%= encodeURIComponent(filtros.texto) %>&estado=<%= encodeURIComponent(filtros.estado) %>&prioridad=<%= encodeURIComponent(filtros.prioridad) %>&categoria_id=<%= filtros.categoria_id %>" 
+                       class="btn btn-success ms-auto" id="btnExportarCSV">
+                        <i class="bi bi-file-earmark-spreadsheet me-1"></i>Exportar CSV
+                    </a>
+                    <% } %>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Resultados -->
+<div class="card card-custom">
+    <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0 fw-semibold">
+            <i class="bi bi-list-task me-2"></i>Resultados
+            <span class="badge bg-secondary ms-2"><%= totalResultados %></span>
+        </h5>
+        <% if (filtrosActivos) { %>
+        <span class="badge bg-primary-subtle text-primary">
+            <i class="bi bi-funnel-fill me-1"></i>Filtros aplicados
+        </span>
+        <% } %>
+    </div>
+    <div class="card-body p-0">
+        <% if (solicitudes.length === 0) { %>
+        <div class="text-center py-5">
+            <i class="bi bi-search fs-1 text-muted"></i>
+            <p class="text-muted mt-2">
+                <% if (filtrosActivos) { %>
+                No se encontraron solicitudes con los filtros aplicados.
+                <% } else { %>
+                No hay solicitudes disponibles.
+                <% } %>
+            </p>
+        </div>
+        <% } else { %>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="tablaResultados">
+                <thead class="table-light">
+                    <tr>
+                        <th>Código</th>
+                        <th>Título</th>
+                        <th>Categoría</th>
+                        <th>Prioridad</th>
+                        <th>Estado</th>
+                        <th>Última Actualización</th>
+                        <th class="text-center">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% solicitudes.forEach(function(sol) { %>
+                    <tr>
+                        <td><span class="fw-semibold text-primary"><%= sol.codigo %></span></td>
+                        <td>
+                            <span class="text-truncate d-inline-block" style="max-width: 250px;" title="<%= sol.titulo %>">
+                                <%= sol.titulo %>
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border">
+                                <i class="bi bi-tag me-1"></i><%= sol.categoria_nombre %>
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-priority-<%= sol.prioridad.toLowerCase() %>">
+                                <%= sol.prioridad %>
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-status-<%= sol.estado.toLowerCase().replace(/ /g, '-') %>">
+                                <%= sol.estado %>
+                            </span>
+                        </td>
+                        <td>
+                            <small class="text-muted">
+                                <i class="bi bi-clock me-1"></i>
+                                <%= new Date(sol.updated_at).toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %>
+                            </small>
+                        </td>
+                        <td class="text-center">
+                            <a href="/solicitudes/<%= sol.id %>" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye me-1"></i>Ver
+                            </a>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+        <% } %>
+    </div>
+</div>

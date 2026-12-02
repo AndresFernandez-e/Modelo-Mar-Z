@@ -1,0 +1,118 @@
+<!-- Page Header -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">
+            <i class="bi bi-kanban me-2 text-primary"></i>Gestión de Solicitudes
+        </h1>
+        <p class="text-muted mb-0">Priorice y asigne solicitudes de soporte.</p>
+    </div>
+    <a href="/dashboard" class="btn btn-outline-secondary mt-2 mt-md-0">
+        <i class="bi bi-arrow-left me-1"></i>Volver al Panel
+    </a>
+</div>
+
+<!-- Filtros de ordenamiento (HU04 - lista ordenable) -->
+<div class="card card-custom mb-4">
+    <div class="card-body py-3">
+        <form method="GET" action="/solicitudes/gestionar" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Ordenar por</label>
+                <select class="form-select" name="ordenarPor">
+                    <option value="prioridad" <%= ordenActual === 'prioridad' ? 'selected' : '' %>>Prioridad</option>
+                    <option value="estado" <%= ordenActual === 'estado' ? 'selected' : '' %>>Estado</option>
+                    <option value="created_at" <%= ordenActual === 'created_at' ? 'selected' : '' %>>Fecha de creación</option>
+                    <option value="updated_at" <%= ordenActual === 'updated_at' ? 'selected' : '' %>>Última actualización</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Dirección</label>
+                <select class="form-select" name="direccion">
+                    <option value="ASC" <%= direccionActual === 'ASC' ? 'selected' : '' %>>Ascendente</option>
+                    <option value="DESC" <%= direccionActual === 'DESC' ? 'selected' : '' %>>Descendente</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-funnel me-1"></i>Aplicar Orden
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabla de solicitudes -->
+<div class="card card-custom">
+    <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0 fw-semibold">
+            <i class="bi bi-list-task me-2"></i>Todas las Solicitudes
+        </h5>
+        <span class="badge bg-primary"><%= solicitudes.length %> total</span>
+    </div>
+    <div class="card-body p-0">
+        <% if (solicitudes.length === 0) { %>
+        <div class="text-center py-5">
+            <i class="bi bi-inbox fs-1 text-muted"></i>
+            <p class="text-muted mt-2">No hay solicitudes registradas.</p>
+        </div>
+        <% } else { %>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Código</th>
+                        <th>Título</th>
+                        <th>Solicitante</th>
+                        <th>Categoría</th>
+                        <th>Prioridad</th>
+                        <th>Estado</th>
+                        <th>Agente</th>
+                        <th>Actualización</th>
+                        <th class="text-center">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% solicitudes.forEach(function(sol) { %>
+                    <tr>
+                        <td><span class="fw-semibold text-primary"><%= sol.codigo %></span></td>
+                        <td>
+                            <span class="text-truncate d-inline-block" style="max-width: 180px;" title="<%= sol.titulo %>">
+                                <%= sol.titulo %>
+                            </span>
+                        </td>
+                        <td><small><%= sol.propietario_nombre %> <%= sol.propietario_apellido %></small></td>
+                        <td><span class="badge bg-light text-dark border"><%= sol.categoria_nombre %></span></td>
+                        <td>
+                            <span class="badge bg-priority-<%= sol.prioridad.toLowerCase() %>">
+                                <%= sol.prioridad %>
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-status-<%= sol.estado.toLowerCase().replace(/ /g, '-') %>">
+                                <%= sol.estado %>
+                            </span>
+                        </td>
+                        <td>
+                            <% if (sol.agente_nombre) { %>
+                            <small><%= sol.agente_nombre %> <%= sol.agente_apellido %></small>
+                            <% } else { %>
+                            <span class="text-muted small">—</span>
+                            <% } %>
+                        </td>
+                        <td>
+                            <small class="text-muted">
+                                <%= new Date(sol.updated_at).toLocaleDateString('es-CO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) %>
+                            </small>
+                        </td>
+                        <td class="text-center">
+                            <a href="/solicitudes/<%= sol.id %>" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+        <% } %>
+    </div>
+</div>

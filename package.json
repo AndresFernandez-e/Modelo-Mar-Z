@@ -1,0 +1,27 @@
+{
+  "name": "soporte-colaborativo",
+  "version": "1.0.0",
+  "description": "Plataforma web de gestión colaborativa de solicitudes de soporte",
+  "main": "src/app.js",
+  "scripts": {
+    "dev": "nodemon src/app.js",
+    "start": "node src/app.js",
+    "seed": "node src/database/seed.js",
+    "db:sprint3": "node database/ejecutar-sql.js database/sprint3.sql",
+    "db:schema": "node database/ejecutar-sql.js database/schema.sql"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "connect-flash": "^0.1.1",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.21.0",
+    "express-ejs-layouts": "^2.5.1",
+    "express-session": "^1.18.0",
+    "express-validator": "^7.2.0",
+    "pg": "^8.12.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}

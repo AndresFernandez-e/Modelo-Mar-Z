@@ -1,0 +1,94 @@
+<!-- Page Header -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">
+            <i class="bi bi-plus-circle-dotted me-2 text-primary"></i>Nueva Solicitud
+        </h1>
+        <p class="text-muted mb-0">Complete el formulario para crear una nueva solicitud de soporte.</p>
+    </div>
+    <a href="/dashboard" class="btn btn-outline-secondary mt-2 mt-md-0">
+        <i class="bi bi-arrow-left me-1"></i>Volver
+    </a>
+</div>
+
+<!-- Form Card -->
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card card-custom shadow-sm">
+            <div class="card-body p-4">
+                <form method="POST" action="/solicitudes" id="formSolicitud">
+                    <!-- Título -->
+                    <div class="mb-4">
+                        <label for="titulo" class="form-label fw-semibold">
+                            <i class="bi bi-fonts me-1 text-primary"></i>Título
+                            <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" 
+                               class="form-control form-control-lg"
+                               id="titulo"
+                               name="titulo"
+                               placeholder="Describa brevemente el problema"
+                               minlength="5"
+                               maxlength="255"
+                               required>
+                        <div class="form-text">Mínimo 5 caracteres, máximo 255.</div>
+                    </div>
+
+                    <!-- Categoría -->
+                    <div class="mb-4">
+                        <label for="categoria_id" class="form-label fw-semibold">
+                            <i class="bi bi-tag me-1 text-primary"></i>Categoría
+                            <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select form-select-lg" id="categoria_id" name="categoria_id" required>
+                            <option value="">Seleccione una categoría...</option>
+                            <% categorias.forEach(function(cat) { %>
+                            <option value="<%= cat.id %>"><%= cat.nombre %> — <%= cat.descripcion %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+
+                    <!-- Descripción -->
+                    <div class="mb-4">
+                        <label for="descripcion" class="form-label fw-semibold">
+                            <i class="bi bi-text-paragraph me-1 text-primary"></i>Descripción
+                            <span class="text-danger">*</span>
+                        </label>
+                        <textarea class="form-control"
+                                  id="descripcion"
+                                  name="descripcion"
+                                  rows="6"
+                                  placeholder="Proporcione todos los detalles necesarios para atender su solicitud..."
+                                  minlength="10"
+                                  required></textarea>
+                        <div class="form-text">Mínimo 10 caracteres. Sea lo más descriptivo posible.</div>
+                    </div>
+
+                    <!-- Info -->
+                    <div class="alert alert-info d-flex align-items-start mb-4">
+                        <i class="bi bi-info-circle-fill me-2 mt-1 fs-5"></i>
+                        <div>
+                            <strong>Información automática:</strong>
+                            <ul class="mb-0 mt-1 small">
+                                <li>Se generará un código de solicitud único.</li>
+                                <li>La fecha de creación se registrará automáticamente.</li>
+                                <li>El estado inicial será <strong>"Nuevo"</strong>.</li>
+                                <li>Usted quedará registrado como propietario.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Botones -->
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary-gradient btn-lg flex-grow-1">
+                            <i class="bi bi-send me-2"></i>Enviar Solicitud
+                        </button>
+                        <a href="/dashboard" class="btn btn-outline-secondary btn-lg">
+                            Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
